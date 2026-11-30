@@ -1,14 +1,20 @@
 name: Build APK
 on:
   push:
-    paths: ["project*.zip", ".github/workflows/build.yml"]
+    paths: ["*.zip", ".github/workflows/build.yml"]
   workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q project*.zip -d proj
+        with:
+          fetch-depth: 0
+      - name: Unzip newest project
+        run: |
+          f=$(git log --name-only --diff-filter=AM --format= -- '*.zip' | head -1)
+          echo "Using: $f"
+          unzip -q "$f" -d proj
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
